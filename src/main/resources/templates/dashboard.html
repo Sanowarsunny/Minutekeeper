@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container my-4">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+    <h1 class="h3 mb-0">
+      <i class="bi bi-speedometer2 text-primary"></i>
+      <span th:text="${d.admin} ? 'Admin dashboard' : 'My dashboard'">Dashboard</span>
+    </h1>
+    <span class="badge fs-6" th:classappend="${d.admin} ? 'text-bg-danger' : 'text-bg-secondary'"
+          th:text="${d.admin} ? 'ADMIN' : 'MEMBER'">ROLE</span>
+  </div>
+  <p class="text-muted" th:if="${d.admin}">
+    <i class="bi bi-eye"></i> As admin you see <strong>everything</strong>: all meetings, all tasks and all users.
+  </p>
+  <p class="text-muted" th:unless="${d.admin}">
+    <i class="bi bi-eye"></i> Hello <strong th:text="${d.username}">user</strong>! You see only your part: meetings that list your e-mail
+    (or <strong>all</strong>) or that you created, and the tasks given to you.
+  </p>
+
+  <!-- ===== number cards ===== -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md">
+      <a class="card shadow-sm text-center text-decoration-none h-100" th:href="@{/meetings}"><div class="card-body py-3">
+        <div class="fs-2 fw-bold text-primary" th:text="${d.meetingCount}">0</div>
+        <div class="small text-muted"><i class="bi bi-calendar-event"></i> Meetings</div></div></a>
+    </div>
+    <div class="col-6 col-md">
+      <div class="card shadow-sm text-center h-100"><div class="card-body py-3">
+        <div class="fs-2 fw-bold" th:text="${d.stats.total}">0</div>
+        <div class="small text-muted"><i class="bi bi-list-task"></i> <span th:text="${d.admin} ? 'All tasks' : 'My tasks'">Tasks</span></div></div></div>
+    </div>
+    <div class="col-6 col-md">
+      <div class="card shadow-sm text-center h-100"><div class="card-body py-3">
+        <div class="fs-2 fw-bold text-warning" th:text="${d.stats.todo + d.stats.inProgress}">0</div>
+        <div class="small text-muted"><i class="bi bi-hourglass-split"></i> Open</div></div></div>
+    </div>
+    <div class="col-6 col-md">
+      <div class="card shadow-sm text-center h-100"><div class="card-body py-3">
+        <div class="fs-2 fw-bold text-success" th:text="${d.stats.done}">0</div>
+        <div class="small text-muted"><i class="bi bi-check-circle"></i> Done</div></div></div>
+    </div>
+    <div class="col-6 col-md">
+      <div class="card shadow-sm text-center h-100"><div class="card-body py-3">
+        <div class="fs-2 fw-bold text-danger" th:text="${d.stats.overdue}">0</div>
+        <div class="small text-muted"><i class="bi bi-exclamation-triangle"></i> Overdue</div></div></div>
+    </div>
+    <div class="col-12 col-md" th:if="${d.admin}">
+      <a class="card shadow-sm text-center text-decoration-none h-100" th:href="@{/admin/users}"><div class="card-body py-3">
+        <div class="fs-2 fw-bold text-info" th:text="${d.users.total}">0</div>
+        <div class="small text-muted"><i class="bi bi-people"></i> Users
+          (<span th:text="${d.users.admins}">1</span> admin, <span th:text="${d.users.members}">0</span> member)</div></div></a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+
+    <!-- ===== chart ===== -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white"><i class="bi bi-pie-chart"></i> Task status</div>
+        <div class="card-body d-flex align-items-center justify-content-center">
+          <div th:if="${d.stats.total == 0}" class="text-muted text-center">
+            <i class="bi bi-inbox fs-1"></i><br>No tasks yet.
+          </div>
+          <canvas id="statusChart" th:unless="${d.stats.total == 0}" style="max-height: 260px;"
+                  th:attr="data-todo=${d.stats.todo},data-progress=${d.stats.inProgress},data-done=${d.stats.done}"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== tasks that need attention ===== -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white d-flex justify-content-between">
+          <span>
+            <i class="bi bi-bell"></i>
+            <span th:text="${d.admin} ? 'Overdue tasks (everybody)' : 'My open tasks'">Tasks</span>
+          </span>
+          <a class="small text-decoration-none" th:href="@{/actions}">All tasks <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="list-group list-group-flush">
+          <div th:if="${#lists.isEmpty(d.attention)}" class="list-group-item text-muted">
+            <i class="bi bi-emoji-smile"></i> Nothing here. Good job!
+          </div>
+          <div class="list-group-item" th:each="a : ${d.attention}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-semibold" th:text="${a.description}">Task</div>
+                <div class="small text-muted">
+                  <a class="text-decoration-none" th:href="@{/meetings/{id}(id=${a.meeting.id})}" th:text="${a.meeting.title}">Meeting</a>
+                  &nbsp;·&nbsp; <i class="bi bi-person"></i> <span th:text="${a.assignee}">who</span>
+                </div>
+              </div>
+              <div class="text-end text-nowrap">
+                <div class="small">
+                  <i class="bi bi-calendar3"></i> <span th:text="${#temporals.format(a.deadline, 'dd MMM yyyy')}">date</span>
+                </div>
+                <span class="badge text-bg-danger" th:if="${a.isOverdue()}">Overdue</span>
+                <span class="badge" th:classappend="'text-bg-' + ${a.status.badge}" th:text="${a.status.label}">To do</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== upcoming meetings ===== -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white"><i class="bi bi-calendar-plus"></i> Upcoming meetings</div>
+        <div class="list-group list-group-flush">
+          <div th:if="${#lists.isEmpty(d.upcoming)}" class="list-group-item text-muted">No upcoming meetings.</div>
+          <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+             th:each="m : ${d.upcoming}" th:href="@{/meetings/{id}(id=${m.id})}">
+            <span><span th:text="${m.title}">Title</span>
+              <i class="bi bi-globe text-success small" th:if="${m.isPublic()}" title="Visible to everybody"></i></span>
+            <span class="badge text-bg-light" th:text="${#temporals.format(m.meetingDate, 'dd MMM yyyy')}">date</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== recent meetings ===== -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white"><i class="bi bi-clock-history"></i> Recent meetings</div>
+        <div class="list-group list-group-flush">
+          <div th:if="${#lists.isEmpty(d.recent)}" class="list-group-item text-muted">No past meetings.</div>
+          <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+             th:each="m : ${d.recent}" th:href="@{/meetings/{id}(id=${m.id})}">
+            <span><span th:text="${m.title}">Title</span>
+              <i class="bi bi-globe text-success small" th:if="${m.isPublic()}" title="Visible to everybody"></i></span>
+            <span class="badge text-bg-light" th:text="${#temporals.format(m.meetingDate, 'dd MMM yyyy')}">date</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Chart.js (draws the doughnut) must load BEFORE app.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

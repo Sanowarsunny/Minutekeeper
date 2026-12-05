@@ -1,0 +1,14 @@
+body { background: #f4f6fa; }
+.app-navbar { background: linear-gradient(90deg, #1f3a5f, #2d5a8c); }
+.app-navbar .navbar-brand img { width: 28px; height: 28px; margin-right: 8px; }
+.meeting-card { transition: transform .15s ease, box-shadow .15s ease; border: 0; border-left: 4px solid #2d5a8c; }
+.meeting-card:hover { transform: translateY(-3px); box-shadow: 0 .6rem 1.2rem rgba(0,0,0,.12) !important; }
+.pre-text { white-space: pre-wrap; }
+.empty-state { padding: 4rem 1rem; text-align: center; color: #6c757d; }
+.empty-state i { font-size: 3.5rem; }
+.badge-email { background: #e6edf6; color: #1f3a5f; font-weight: 500; }
+
+/* Day 2: short yellow flash on a row after its status changed */
+@keyframes rowflash { from { background-color: #fff3cd; } to { background-color: transparent; } }
+.row-flash > td { animation: rowflash .9s ease; }
+.status-btn.active { background: #2d5a8c; color: #fff; border-color: #2d5a8c; }
