@@ -1,0 +1,55 @@
+MinuteKeeper REST API (JSON)  -  Day 4
+======================================
+
+LOGIN FOR THE API = HTTP Basic (username + password in every request, no session, no CSRF)
+Same accounts as the website:  admin / admin123   or any account you registered.
+
+POSTMAN (easiest)
+  1. New request, e.g.  GET  http://localhost:8080/api/meetings
+  2. Tab "Authorization" -> Type "Basic Auth" -> username + password
+  3. For POST / PUT / PATCH: tab "Body" -> "raw" -> "JSON" and type the JSON below.
+
+BROWSER: open http://localhost:8080/api/meetings -> a small username/password pop-up appears.
+
+WHO SEES WHAT (same rule as the website)
+  ADMIN   -> every meeting, every task, user numbers
+  MEMBER  -> only meetings that list his/her e-mail, or "all", or that he/she created
+             and only own tasks in /api/dashboard and /api/tasks?mine=true
+
+ENDPOINTS
+  GET    /api/me                         who am I (username, e-mail, role)
+  GET    /api/dashboard                  admin: numbers of everything | member: only my part
+  GET    /api/meetings                   meetings I may see
+  GET    /api/meetings/{id}              one meeting (404 if I may not see it)
+  POST   /api/meetings                   create               -> 201 Created
+  PUT    /api/meetings/{id}              change (creator or admin only)
+  DELETE /api/meetings/{id}              delete (ADMIN only)  -> 204 No Content
+  GET    /api/meetings/{id}/pdf          minutes as a PDF file (Postman: Send and Download)
+  GET    /api/meetings/{id}/tasks        tasks of one meeting
+  POST   /api/meetings/{id}/tasks        add task             -> 201 Created
+  GET    /api/tasks                      tasks of meetings I may see
+  GET    /api/tasks?mine=true            only tasks given to me
+  PATCH  /api/tasks/{id}/status          change status
+
+JSON TO SEND
+  Meeting (POST / PUT):
+    {"title":"API test meeting","meetingDate":"2026-12-20","attendeeEmails":"anna@mail.com","notes":"hello","decisions":""}
+    (attendeeEmails  "all"  = everybody sees it)
+  Task (POST):
+    {"description":"Send the report","assignee":"anna@mail.com","deadline":"2026-12-25"}
+  Status (PATCH):
+    {"status":"DONE"}          values: TODO, IN_PROGRESS, DONE
+
+CURL (Windows CMD: use double quotes and \" inside)
+  curl -u admin:admin123 http://localhost:8080/api/meetings
+  curl -u admin:admin123 -X POST http://localhost:8080/api/meetings -H "Content-Type: application/json" -d "{\"title\":\"API test\",\"meetingDate\":\"2026-12-20\",\"attendeeEmails\":\"all\",\"notes\":\"hi\",\"decisions\":\"\"}"
+  curl -u admin:admin123 -X PATCH http://localhost:8080/api/tasks/1/status -H "Content-Type: application/json" -d "{\"status\":\"DONE\"}"
+  curl -u admin:admin123 -X DELETE http://localhost:8080/api/meetings/1
+
+ERRORS - always the same JSON shape
+  {"timestamp":"...","status":404,"error":"Not Found","message":"Meeting 99 not found","path":"/api/meetings/99"}
+  400  broken JSON / validation ("fieldErrors" lists the wrong fields) / wrong value like "status":"FINISHED"
+  401  no or wrong username/password
+  403  logged in but not allowed (member tries DELETE, or edits a meeting of someone else)
+  404  does not exist OR you may not see it
+  500  unexpected server error

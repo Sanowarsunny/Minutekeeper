@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- One task row. Parameters: a = the task, showMeeting = show the meeting column? -->
+<tr th:fragment="taskRow(a, showMeeting)" class="task-row"
+    th:attr="data-status=${a.status.name()},data-status-url=@{/actions/{id}/status(id=${a.id})},data-delete-url=@{/actions/{id}/delete(id=${a.id})}">
+  <td>
+    <span class="task-desc fw-semibold"
+          th:classappend="${a.status.name() == 'DONE'} ? 'text-decoration-line-through text-muted'"
+          th:text="${a.description}">Task</span>
+  </td>
+  <td th:if="${showMeeting}">
+    <a class="text-decoration-none" th:href="@{/meetings/{id}(id=${a.meeting.id})}" th:text="${a.meeting.title}">Meeting</a>
+  </td>
+  <td><i class="bi bi-person"></i> <span th:text="${a.assignee}">Who</span></td>
+  <td class="text-nowrap">
+    <i class="bi bi-calendar3"></i>
+    <span th:text="${#temporals.format(a.deadline, 'dd MMM yyyy')}">01 Jan 2026</span>
+    <span class="badge text-bg-danger overdue-badge" th:classappend="${a.isOverdue()} ? '' : 'd-none'">Overdue</span>
+  </td>
+  <td>
+    <span class="badge status-badge" th:classappend="'text-bg-' + ${a.status.badge}" th:text="${a.status.label}">To do</span>
+  </td>
+  <td class="text-nowrap text-end">
+    <div class="btn-group btn-group-sm" role="group">
+      <button type="button" class="btn btn-outline-secondary status-btn"
+              th:each="s : ${T(com.example.minutekeeper.model.Status).values()}"
+              th:classappend="${a.status == s} ? 'active'"
+              th:attr="data-status=${s.name()}" th:text="${s.label}">Done</button>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-danger task-delete ms-1" title="Delete task (admin only)" th:if="${isAdmin}">
+      <i class="bi bi-trash"></i>
+    </button>
+  </td>
+</tr>
+
+</body>
+</html>

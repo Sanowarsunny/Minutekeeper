@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit user')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('users')}"></nav>
+
+<main class="container my-4" style="max-width: 720px;">
+  <a th:href="@{/admin/users}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> All users</a>
+  <h1 class="h3 mt-2 mb-3">
+    <i class="bi bi-person-gear text-primary"></i> Edit user
+    <span class="text-muted">@<span th:text="${target.username}">name</span></span>
+  </h1>
+
+  <form method="post" th:action="@{/admin/users/{id}/edit(id=${target.id})}" th:object="${form}" class="card shadow-sm card-body">
+
+    <div class="mb-3">
+      <label class="form-label">Username</label>
+      <input type="text" class="form-control" th:value="${target.username}" disabled>
+      <div class="form-text">The username cannot be changed.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="fullName">Full name</label>
+      <input id="fullName" type="text" class="form-control" th:field="*{fullName}"
+             th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+      <div class="invalid-feedback" th:errors="*{fullName}">error</div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-7 mb-3">
+        <label class="form-label" for="email">E-mail</label>
+        <input id="email" type="email" class="form-control" th:field="*{email}"
+               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{email}">error</div>
+      </div>
+      <div class="col-md-5 mb-3">
+        <label class="form-label" for="phone">Phone</label>
+        <input id="phone" type="text" class="form-control" th:field="*{phone}"
+               th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{phone}">error</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-5 mb-3">
+        <label class="form-label" for="role">Role</label>
+        <select id="role" class="form-select" th:field="*{role}">
+          <option th:each="r : ${T(com.example.minutekeeper.model.Role).values()}" th:value="${r.name()}" th:text="${r.name()}">MEMBER</option>
+        </select>
+      </div>
+      <div class="col-md-7 mb-3">
+        <label class="form-label" for="newPassword">New password (optional)</label>
+        <input id="newPassword" type="password" class="form-control" th:field="*{newPassword}" autocomplete="new-password"
+               th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{newPassword}">error</div>
+        <div class="form-text">Leave empty to keep the old password.</div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+      <a class="btn btn-light" th:href="@{/admin/users}">Cancel</a>
+    </div>
+  </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

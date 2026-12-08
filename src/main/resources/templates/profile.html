@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My profile')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('profile')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container my-4">
+  <h1 class="h3 mb-3"><i class="bi bi-person-circle text-primary"></i> My profile</h1>
+
+  <div class="row g-3">
+
+    <!-- ===== my information ===== -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="avatar mx-auto mb-3" th:text="${#strings.toUpperCase(#strings.substring(user.username, 0, 1))}">A</div>
+          <h2 class="h5 mb-0" th:text="${user.fullName != null and !#strings.isEmpty(user.fullName)} ? ${user.fullName} : ${user.username}">Name</h2>
+          <p class="text-muted mb-2">@<span th:text="${user.username}">username</span></p>
+          <span class="badge fs-6" th:classappend="${user.role.name() == 'ADMIN'} ? 'text-bg-danger' : 'text-bg-secondary'"
+                th:text="${user.role.name()}">MEMBER</span>
+          <hr>
+          <ul class="list-unstyled text-start small mb-0">
+            <li class="mb-2"><i class="bi bi-envelope"></i> <span th:text="${user.email}">mail</span></li>
+            <li class="mb-2"><i class="bi bi-telephone"></i>
+              <span th:text="${#strings.isEmpty(user.phone)} ? '-' : ${user.phone}">phone</span></li>
+            <li><i class="bi bi-calendar-check"></i> Member since
+              <span th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">date</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+
+      <!-- ===== edit my data ===== -->
+      <form method="post" th:action="@{/profile}" th:object="${form}" class="card shadow-sm card-body mb-3">
+        <h2 class="h6 text-uppercase text-muted"><i class="bi bi-pencil-square"></i> Edit my information</h2>
+        <div class="mb-3">
+          <label class="form-label" for="fullName">Full name</label>
+          <input id="fullName" type="text" class="form-control" th:field="*{fullName}"
+                 th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{fullName}">error</div>
+        </div>
+        <div class="row">
+          <div class="col-md-7 mb-3">
+            <label class="form-label" for="email">E-mail</label>
+            <input id="email" type="email" class="form-control" th:field="*{email}"
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{email}">error</div>
+            <div class="form-text">Meetings are shown to you by this e-mail.</div>
+          </div>
+          <div class="col-md-5 mb-3">
+            <label class="form-label" for="phone">Phone</label>
+            <input id="phone" type="text" class="form-control" th:field="*{phone}"
+                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{phone}">error</div>
+          </div>
+        </div>
+        <div><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button></div>
+      </form>
+
+      <!-- ===== change password ===== -->
+      <form method="post" th:action="@{/profile/password}" th:object="${passwordForm}" class="card shadow-sm card-body">
+        <h2 class="h6 text-uppercase text-muted"><i class="bi bi-key"></i> Change password</h2>
+        <div class="mb-3">
+          <label class="form-label" for="currentPassword">Current password</label>
+          <input id="currentPassword" type="password" class="form-control" th:field="*{currentPassword}"
+                 th:classappend="${#fields.hasErrors('currentPassword')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{currentPassword}">error</div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="newPassword">New password</label>
+            <input id="newPassword" type="password" class="form-control" th:field="*{newPassword}"
+                   th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{newPassword}">error</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="confirmPassword">Repeat new password</label>
+            <input id="confirmPassword" type="password" class="form-control" th:field="*{confirmPassword}"
+                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{confirmPassword}">error</div>
+          </div>
+        </div>
+        <div><button type="submit" class="btn btn-outline-primary"><i class="bi bi-key"></i> Change password</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

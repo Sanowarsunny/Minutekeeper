@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meeting')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('meetings')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container my-4" style="max-width: 900px;">
+  <a th:href="@{/meetings}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> All meetings</a>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1" th:text="${meeting.title}">Title</h1>
+      <p class="text-muted mb-0">
+        <i class="bi bi-calendar3"></i>
+        <span th:text="${#temporals.format(meeting.meetingDate, 'EEEE, dd MMMM yyyy')}">Date</span>
+        <span th:if="${meeting.createdBy}">&nbsp;·&nbsp; <i class="bi bi-person"></i> created by <strong th:text="${meeting.createdBy}">user</strong></span>
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+    <a class="btn btn-outline-danger" th:href="@{/meetings/{id}/pdf(id=${meeting.id})}"><i class="bi bi-file-earmark-pdf"></i> Download PDF</a>
+    <a class="btn btn-outline-secondary" th:if="${isAdmin or meeting.createdBy == currentUsername}" th:href="@{/meetings/{id}/edit(id=${meeting.id})}">
+      <i class="bi bi-pencil"></i> Edit
+    </a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <h2 class="h6 text-uppercase text-muted"><i class="bi bi-people"></i> Attendees</h2>
+      <span th:each="email : ${meeting.attendeeList()}" class="badge badge-email me-1 mb-1 p-2" th:text="${email}">a@x.com</span>
+      <span th:if="${#lists.isEmpty(meeting.attendeeList())}" class="text-muted">Nobody added.</span>
+      <div class="small text-muted mt-2" th:if="${meeting.isPublic()}"><i class="bi bi-globe"></i> Visible to everybody.</div>
+      <div class="small text-muted mt-2" th:unless="${meeting.isPublic()}"><i class="bi bi-eye"></i> Visible only to these people, the creator and admins.</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <h2 class="h6 text-uppercase text-muted"><i class="bi bi-journal-text"></i> Notes</h2>
+      <p class="pre-text mb-0" th:text="${#strings.isEmpty(meeting.notes)} ? '-' : ${meeting.notes}">notes</p>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <h2 class="h6 text-uppercase text-muted"><i class="bi bi-check2-square"></i> Decisions</h2>
+      <p class="pre-text mb-0" th:text="${#strings.isEmpty(meeting.decisions)} ? '-' : ${meeting.decisions}">decisions</p>
+    </div>
+  </div>
+
+  <!-- ===== ACTION ITEMS of this meeting ===== -->
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h2 class="h6 text-uppercase text-muted mb-0"><i class="bi bi-list-task"></i> Action items</h2>
+      <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#taskModal">
+        <i class="bi bi-plus-lg"></i> Add task
+      </button>
+    </div>
+    <div class="card-body text-muted" th:if="${#lists.isEmpty(tasks)}">No tasks yet.</div>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(tasks)}">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Task</th><th>Who</th><th>Deadline</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          <th:block th:each="a : ${tasks}">
+            <tr th:replace="~{fragments/tasks :: taskRow(${a}, false)}"></tr>
+          </th:block>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- ===== "Add task" pop-up ===== -->
+<div class="modal fade" id="taskModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" th:action="@{/meetings/{id}/actions(id=${meeting.id})}">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle text-primary"></i> New task</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label" for="taskDescription">What must be done?</label>
+          <input id="taskDescription" name="description" type="text" class="form-control" maxlength="300" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="taskAssignee">Who? (name or e-mail)</label>
+          <input id="taskAssignee" name="assignee" type="text" class="form-control" list="attendeeOptions" maxlength="100" required>
+          <datalist id="attendeeOptions">
+            <option th:each="email : ${meeting.attendeeList()}" th:unless="${#strings.equalsIgnoreCase(email, 'all')}" th:value="${email}"></option>
+          </datalist>
+        </div>
+        <div class="mb-1">
+          <label class="form-label" for="taskDeadline">Deadline</label>
+          <input id="taskDeadline" name="deadline" type="date" class="form-control" th:value="${defaultDeadline}" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Add task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
